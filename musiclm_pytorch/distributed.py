@@ -1,9 +1,20 @@
 import torch
 from torch import nn
+import torch.nn.functional as F
 from torch.autograd import Function
 import torch.distributed as dist
 
 from einops import rearrange
+
+# helpers
+
+def exists(val):
+    return val is not None
+
+def pad_dim_to(t, length, dim = 0):
+    pad_length = length - t.shape[dim]
+    zero_pairs = (-dim - 1) if dim < 0 else (t.ndim - dim - 1)
+    return F.pad(t, (*((0, 0) * zero_pairs), 0, pad_length))
 
 # distributed helpers
 
